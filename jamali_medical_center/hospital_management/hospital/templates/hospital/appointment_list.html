@@ -1,0 +1,90 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Appointments</h2>
+        <nav class="breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> / Appointments</nav>
+    </div>
+    <a href="{% url 'appointment_add' %}" class="btn btn-primary">
+        <i class="fas fa-calendar-plus me-2"></i> Schedule
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" class="form-control" placeholder="Search patient or doctor..." value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="date" name="date" class="form-control" value="{{ date_filter }}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-1"></i> Filter</button>
+                <a href="{% url 'appointment_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title"><i class="fas fa-calendar-check me-2 text-primary"></i>All Appointments</h5>
+        <span class="status-badge" style="background:#e0f2fe;color:var(--primary)">{{ appointments|length }} records</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for apt in appointments %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar avatar-sm avatar-green">{{ apt.patient.name|first|upper }}</div>
+                            <div style="font-weight:600;font-size:13px">{{ apt.patient.name }}</div>
+                        </div>
+                    </td>
+                    <td style="font-size:13px">Dr. {{ apt.doctor.name }}</td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ apt.date }}</td>
+                    <td style="font-size:12px">{{ apt.time|time:"H:i" }}</td>
+                    <td style="font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ apt.reason|truncatewords:5|default:"—" }}</td>
+                    <td><span class="status-badge badge-{{ apt.status|lower|cut:' ' }}">{{ apt.status }}</span></td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'appointment_edit' apt.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'appointment_delete' apt.pk %}" class="btn btn-outline-secondary btn-sm"
+                               onclick="return confirm('Cancel this appointment?')"><i class="fas fa-trash text-danger"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <h5>No Appointments</h5>
+                        <p>Schedule your first appointment.</p>
+                        <a href="{% url 'appointment_add' %}" class="btn btn-primary mt-2">Schedule Now</a>
+                    </div>
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+{% block page_title %}Invoice Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ invoice.invoice_number }}</h2>
+        <nav class="breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> / <a href="{% url 'invoice_list' %}">Invoices</a> / Detail</nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'invoice_print' invoice.pk %}" class="btn btn-outline-secondary" target="_blank">
+            <i class="fas fa-print me-1"></i> Print
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <div class="card">
+            <div class="card-body" style="padding:32px">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-start mb-4 pb-4" style="border-bottom:2px solid var(--border)">
+                    <div>
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+                            <div style="width:42px;height:42px;background:linear-gradient(135deg,#0ea5e9,#6366f1);border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px">
+                                <i class="fas fa-hospital"></i>
+                            </div>
+                            <div>
+                                <h3 style="font-weight:800;color:var(--dark);margin:0">Jamali Medical Center</h3>
+                                <p style="font-size:12px;color:var(--text-muted);margin:0">Hospital Management System</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align:right">
+                        <h4 style="font-weight:800;color:var(--primary);margin-bottom:4px">INVOICE</h4>
+                        <code style="font-size:14px">{{ invoice.invoice_number }}</code>
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">{{ invoice.created_at|date:"d F Y" }}</div>
+                        <div class="mt-2">
+                            <span class="status-badge badge-{{ invoice.status|lower }}">{{ invoice.status }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient & Doctor -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div style="background:var(--bg);border-radius:12px;padding:16px">
+                            <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:1px;margin-bottom:8px">PATIENT</div>
+                            <div style="font-size:15px;font-weight:700">{{ invoice.opd_record.patient.name }}</div>
+                            <div style="font-size:12px;color:var(--text-muted)">{{ invoice.opd_record.patient.patient_id }}</div>
+                            <div style="font-size:12px;color:var(--text-muted)">{{ invoice.opd_record.patient.phone }}</div>
+                            <div style="font-size:12px;color:var(--text-muted)">{{ invoice.opd_record.patient.address }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div style="background:var(--bg);border-radius:12px;padding:16px">
+                            <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:1px;margin-bottom:8px">DOCTOR</div>
+                            <div style="font-size:15px;font-weight:700">Dr. {{ invoice.opd_record.doctor.name }}</div>
+                            <div style="font-size:12px;color:var(--text-muted)">{{ invoice.opd_record.doctor.specialization }}</div>
+                            <div style="font-size:12px;color:var(--text-muted)">OPD Date: {{ invoice.opd_record.date }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items -->
+                <table class="table" style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-end">Amount (PKR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Consultation Fee — Dr. {{ invoice.opd_record.doctor.name }}</td>
+                            <td class="text-end" style="font-weight:600">{{ invoice.consultation_fee|floatformat:2 }}</td>
+                        </tr>
+                        {% if invoice.medicine_fee %}
+                        <tr>
+                            <td>Medicine & Treatment</td>
+                            <td class="text-end" style="font-weight:600">{{ invoice.medicine_fee|floatformat:2 }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if invoice.other_charges %}
+                        <tr>
+                            <td>Other Charges</td>
+                            <td class="text-end" style="font-weight:600">{{ invoice.other_charges|floatformat:2 }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if invoice.discount %}
+                        <tr>
+                            <td style="color:var(--success)">Discount</td>
+                            <td class="text-end" style="color:var(--success);font-weight:600">- {{ invoice.discount|floatformat:2 }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background:var(--dark);color:white">
+                            <td style="font-weight:700;font-size:15px">TOTAL AMOUNT</td>
+                            <td class="text-end" style="font-weight:800;font-size:18px">PKR {{ invoice.total_amount|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--success);font-weight:600">Amount Paid{% if invoice.payment_method %} ({{ invoice.payment_method }}){% endif %}</td>
+                            <td class="text-end" style="color:var(--success);font-weight:700">{{ invoice.paid_amount|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--danger);font-weight:600">Balance Due</td>
+                            <td class="text-end" style="color:var(--danger);font-weight:700">{{ invoice.balance_due|floatformat:2 }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                {% if invoice.notes %}
+                <div style="background:var(--bg);border-radius:10px;padding:14px;font-size:13px;margin-top:16px">
+                    <strong>Notes:</strong> {{ invoice.notes }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

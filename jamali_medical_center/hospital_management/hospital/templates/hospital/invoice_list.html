@@ -1,0 +1,100 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Invoices{% endblock %}
+{% block page_title %}Invoices{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Invoices</h2>
+        <nav class="breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> / Invoices</nav>
+    </div>
+</div>
+
+<!-- Revenue Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card green">
+            <div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div>
+            <div class="stat-content">
+                <div class="stat-value">{{ total_revenue|floatformat:0 }}</div>
+                <div class="stat-label">Total Revenue (PKR)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card blue">
+            <div class="stat-icon blue"><i class="fas fa-file-invoice"></i></div>
+            <div class="stat-content">
+                <div class="stat-value">{{ invoices|length }}</div>
+                <div class="stat-label">Total Invoices</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="Paid" {% if selected_status == 'Paid' %}selected{% endif %}>Paid</option>
+                    <option value="Unpaid" {% if selected_status == 'Unpaid' %}selected{% endif %}>Unpaid</option>
+                    <option value="Partial" {% if selected_status == 'Partial' %}selected{% endif %}>Partial</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-1"></i> Filter</button>
+                <a href="{% url 'invoice_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title"><i class="fas fa-file-invoice-dollar me-2 text-success"></i>All Invoices</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Invoice #</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for inv in invoices %}
+                <tr>
+                    <td><code style="font-size:12px;background:var(--bg);padding:3px 8px;border-radius:6px">{{ inv.invoice_number }}</code></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar avatar-sm avatar-blue">{{ inv.opd_record.patient.name|first|upper }}</div>
+                            <div style="font-size:13px;font-weight:600">{{ inv.opd_record.patient.name }}</div>
+                        </div>
+                    </td>
+                    <td style="font-size:13px">Dr. {{ inv.opd_record.doctor.name }}</td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ inv.created_at|date:"d M Y" }}</td>
+                    <td style="font-size:13px;font-weight:700">{{ inv.total_amount|floatformat:0 }}</td>
+                    <td style="font-size:13px;color:var(--success);font-weight:700">{{ inv.paid_amount|floatformat:0 }}</td>
+                    <td style="font-size:13px;color:var(--danger);font-weight:700">{{ inv.balance_due|floatformat:0 }}</td>
+                    <td><span class="status-badge badge-{{ inv.status|lower }}">{{ inv.status }}</span></td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'invoice_detail' inv.pk %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-eye"></i></a>
+                            <a href="{% url 'invoice_print' inv.pk %}" class="btn btn-primary btn-sm" target="_blank"><i class="fas fa-print"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9">
+                    <div class="empty-state">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <h5>No Invoices</h5>
+                        <p>Invoices are created from OPD records.</p>
+                    </div>
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

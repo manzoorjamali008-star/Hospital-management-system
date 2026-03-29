@@ -1,0 +1,128 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Patients{% endblock %}
+{% block page_title %}Patients{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Patients</h2>
+        <nav class="breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a> / Patients
+        </nav>
+    </div>
+    <a href="{% url 'patient_add' %}" class="btn btn-primary">
+        <i class="fas fa-user-plus me-2"></i> Add Patient
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" class="form-control" placeholder="Search name, ID, phone..." value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select name="gender" class="form-select">
+                    <option value="">All Gender</option>
+                    <option value="Male" {% if selected_gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if selected_gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if selected_gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="blood_group" class="form-select">
+                    <option value="">All Blood Groups</option>
+                    {% for val, label in blood_groups %}
+                    <option value="{{ val }}" {% if selected_blood_group == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-1"></i> Filter</button>
+                <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title"><i class="fas fa-procedures me-2 text-primary"></i>All Patients</h5>
+        <span class="status-badge" style="background:#e0f2fe;color:var(--primary)">{{ patients|length }} records</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>ID</th>
+                    <th>Age/Gender</th>
+                    <th>Phone</th>
+                    <th>Blood Group</th>
+                    <th>Registered</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar avatar-sm avatar-{% cycle 'blue' 'green' 'purple' 'orange' 'red' %}">
+                                {{ patient.name|first|upper }}
+                            </div>
+                            <div>
+                                <div style="font-weight:600;font-size:13px">{{ patient.name }}</div>
+                                <div style="font-size:11px;color:var(--text-muted)">{{ patient.email|default:"—" }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <code style="font-size:12px;background:var(--bg);padding:3px 8px;border-radius:6px">
+                            {{ patient.patient_id }}
+                        </code>
+                    </td>
+                    <td style="font-size:13px">{{ patient.age }} yrs / {{ patient.gender }}</td>
+                    <td style="font-size:13px">{{ patient.phone }}</td>
+                    <td>
+                        {% if patient.blood_group %}
+                        <span class="status-badge" style="background:#fee2e2;color:#991b1b">
+                            {{ patient.blood_group }}
+                        </span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ patient.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-outline-secondary btn-sm" title="View">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-primary btn-sm" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'patient_delete' patient.pk %}" class="btn btn-outline-secondary btn-sm"
+                               onclick="return confirm('Delete patient {{ patient.name }}?')" title="Delete">
+                                <i class="fas fa-trash text-danger"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7">
+                    <div class="empty-state">
+                        <i class="fas fa-procedures"></i>
+                        <h5>No Patients Found</h5>
+                        <p>Start by adding your first patient.</p>
+                        <a href="{% url 'patient_add' %}" class="btn btn-primary mt-2">Add Patient</a>
+                    </div>
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

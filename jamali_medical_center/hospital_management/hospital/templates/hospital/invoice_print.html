@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice {{ invoice.invoice_number }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; color: #1e293b; background: white; padding: 30px; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #0ea5e9; }
+        .brand h1 { font-size: 24px; font-weight: 800; color: #0f172a; }
+        .brand p { font-size: 12px; color: #94a3b8; }
+        .invoice-info { text-align: right; }
+        .invoice-info h2 { font-size: 28px; font-weight: 800; color: #0ea5e9; }
+        .invoice-info code { font-size: 16px; background: #f8fafc; padding: 3px 10px; border-radius: 6px; }
+        .row { display: flex; gap: 20px; margin-bottom: 24px; }
+        .col { flex: 1; background: #f8fafc; border-radius: 10px; padding: 16px; }
+        .col h4 { font-size: 10px; font-weight: 700; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+        .col h3 { font-size: 16px; font-weight: 700; }
+        .col p { font-size: 12px; color: #64748b; margin-top: 2px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        thead th { background: #1e293b; color: white; padding: 10px 14px; font-size: 12px; }
+        tbody td { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #e2e8f0; }
+        .total-row td { background: #0ea5e9; color: white; font-weight: 800; font-size: 16px; padding: 12px 14px; }
+        .paid-row td { color: #10b981; font-weight: 700; }
+        .bal-row td { color: #ef4444; font-weight: 700; }
+        .text-right { text-align: right; }
+        .footer { text-align: center; margin-top: 30px; font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 16px; }
+        .status-badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #d1fae5; color: #065f46; }
+        @media print {
+            body { padding: 0; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="brand">
+            <h1>🏥 Jamali Medical Center</h1>
+            <p>Hospital Management System</p>
+            <p style="margin-top:6px">Generated on: {{ invoice.created_at|date:"d F Y, H:i" }}</p>
+        </div>
+        <div class="invoice-info">
+            <h2>INVOICE</h2>
+            <code>{{ invoice.invoice_number }}</code>
+            <div style="margin-top:8px"><span class="status-badge">{{ invoice.status }}</span></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h4>Patient</h4>
+            <h3>{{ invoice.opd_record.patient.name }}</h3>
+            <p>{{ invoice.opd_record.patient.patient_id }}</p>
+            <p>{{ invoice.opd_record.patient.phone }}</p>
+            <p>{{ invoice.opd_record.patient.address }}</p>
+        </div>
+        <div class="col">
+            <h4>Doctor</h4>
+            <h3>Dr. {{ invoice.opd_record.doctor.name }}</h3>
+            <p>{{ invoice.opd_record.doctor.specialization }}</p>
+            <p>OPD Date: {{ invoice.opd_record.date }}</p>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th>Description</th><th class="text-right">Amount (PKR)</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Consultation Fee — Dr. {{ invoice.opd_record.doctor.name }}</td>
+                <td class="text-right">{{ invoice.consultation_fee|floatformat:2 }}</td>
+            </tr>
+            {% if invoice.medicine_fee %}
+            <tr><td>Medicine & Treatment</td><td class="text-right">{{ invoice.medicine_fee|floatformat:2 }}</td></tr>
+            {% endif %}
+            {% if invoice.other_charges %}
+            <tr><td>Other Charges</td><td class="text-right">{{ invoice.other_charges|floatformat:2 }}</td></tr>
+            {% endif %}
+            {% if invoice.discount %}
+            <tr><td style="color:#10b981">Discount</td><td class="text-right" style="color:#10b981">- {{ invoice.discount|floatformat:2 }}</td></tr>
+            {% endif %}
+        </tbody>
+        <tr class="total-row"><td>TOTAL AMOUNT</td><td class="text-right">PKR {{ invoice.total_amount|floatformat:2 }}</td></tr>
+        <tr class="paid-row"><td>Amount Paid {% if invoice.payment_method %}({{ invoice.payment_method }}){% endif %}</td><td class="text-right">{{ invoice.paid_amount|floatformat:2 }}</td></tr>
+        <tr class="bal-row"><td>Balance Due</td><td class="text-right">{{ invoice.balance_due|floatformat:2 }}</td></tr>
+    </table>
+
+    {% if invoice.notes %}
+    <div style="background:#f8fafc;border-radius:8px;padding:12px;font-size:12px;margin-bottom:16px">
+        <strong>Notes:</strong> {{ invoice.notes }}
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Thank you for choosing Jamali Medical Center. Get well soon!</p>
+        <p>This is a computer-generated invoice.</p>
+    </div>
+
+    <div class="no-print" style="text-align:center;margin-top:20px">
+        <button onclick="window.print()" style="padding:10px 24px;background:#0ea5e9;color:white;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600">
+            🖨️ Print Invoice
+        </button>
+        <button onclick="window.close()" style="padding:10px 24px;background:#f1f5f9;color:#1e293b;border:none;border-radius:8px;font-size:14px;cursor:pointer;margin-left:10px;font-weight:600">
+            Close
+        </button>
+    </div>
+</body>
+</html>

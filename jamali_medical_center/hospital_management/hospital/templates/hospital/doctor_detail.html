@@ -1,0 +1,106 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Dr. {{ doctor.name }}{% endblock %}
+{% block page_title %}Doctor Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Dr. {{ doctor.name }}</h2>
+        <nav class="breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> / <a href="{% url 'doctor_list' %}">Doctors</a> / Profile</nav>
+    </div>
+    <a href="{% url 'doctor_edit' doctor.pk %}" class="btn btn-primary">
+        <i class="fas fa-edit me-1"></i> Edit
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-body text-center" style="padding:30px">
+                <div class="avatar avatar-lg avatar-blue mx-auto mb-3" style="width:80px;height:80px;font-size:30px;border-radius:20px">
+                    {{ doctor.name|first|upper }}
+                </div>
+                <h4 style="font-weight:800">Dr. {{ doctor.name }}</h4>
+                <span class="status-badge" style="background:#e0f2fe;color:var(--primary)">{{ doctor.specialization }}</span>
+                <div class="mt-2"><span class="status-badge badge-{{ doctor.status|lower|cut:' ' }}">{{ doctor.status }}</span></div>
+
+                <div class="row g-2 mt-3">
+                    <div class="col-6">
+                        <div style="background:var(--bg);border-radius:10px;padding:12px">
+                            <div style="font-size:20px;font-weight:800;color:var(--primary)">{{ doctor.total_patients }}</div>
+                            <div style="font-size:11px;color:var(--text-muted)">Patients</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div style="background:var(--bg);border-radius:10px;padding:12px">
+                            <div style="font-size:20px;font-weight:800;color:var(--success)">{{ doctor.fee }}</div>
+                            <div style="font-size:11px;color:var(--text-muted)">Fee</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header"><h5 class="card-title">Details</h5></div>
+            <div class="card-body">
+                <div style="font-size:13px" class="d-flex flex-column gap-3">
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--text-muted)">Phone</span>
+                        <strong>{{ doctor.phone }}</strong>
+                    </div>
+                    {% if doctor.email %}
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--text-muted)">Email</span>
+                        <strong>{{ doctor.email }}</strong>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--text-muted)">Qualification</span>
+                        <strong>{{ doctor.qualification|default:"—" }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--text-muted)">Experience</span>
+                        <strong>{{ doctor.experience_years }} yrs</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color:var(--text-muted)">Available</span>
+                        <strong>{{ doctor.available_days }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title"><i class="fas fa-history me-2 text-primary"></i>Recent OPD Records</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Patient</th><th>Date</th><th>Diagnosis</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        {% for r in opd_records %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar avatar-sm avatar-green">{{ r.patient.name|first|upper }}</div>
+                                    <div style="font-size:13px;font-weight:600">{{ r.patient.name }}</div>
+                                </div>
+                            </td>
+                            <td style="font-size:12px;color:var(--text-muted)">{{ r.date }}</td>
+                            <td style="font-size:12px">{{ r.diagnosis|truncatewords:6 }}</td>
+                            <td><span class="status-badge badge-{{ r.status|lower|cut:' ' }}">{{ r.status }}</span></td>
+                            <td><a href="{% url 'opd_detail' r.pk %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-eye"></i></a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5"><div class="empty-state py-3"><p style="font-size:12px">No OPD records</p></div></td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

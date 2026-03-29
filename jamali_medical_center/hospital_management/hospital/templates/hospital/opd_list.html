@@ -1,0 +1,110 @@
+{% extends 'hospital/base.html' %}
+{% block title %}OPD Records{% endblock %}
+{% block page_title %}OPD Records{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>OPD Records</h2>
+        <nav class="breadcrumb"><a href="{% url 'dashboard' %}">Dashboard</a> / OPD</nav>
+    </div>
+    <a href="{% url 'opd_add' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i> New OPD
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" class="form-control" placeholder="Search patient or doctor..." value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="date" name="date" class="form-control" value="{{ date_filter }}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-1"></i> Filter</button>
+                <a href="{% url 'opd_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title"><i class="fas fa-clipboard-list me-2 text-primary"></i>OPD Records</h5>
+        <span class="status-badge" style="background:#e0f2fe;color:var(--primary)">{{ records|length }} records</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Diagnosis</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td><code style="font-size:12px;background:var(--bg);padding:3px 8px;border-radius:6px">OPD-{{ record.id }}</code></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar avatar-sm avatar-blue">{{ record.patient.name|first|upper }}</div>
+                            <div>
+                                <div style="font-weight:600;font-size:13px">{{ record.patient.name }}</div>
+                                <div style="font-size:11px;color:var(--text-muted)">{{ record.patient.patient_id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="font-size:13px">Dr. {{ record.doctor.name }}</td>
+                    <td style="font-size:12px;color:var(--text-muted)">{{ record.date }}</td>
+                    <td style="font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ record.diagnosis }}">
+                        {{ record.diagnosis|truncatewords:6 }}
+                    </td>
+                    <td>
+                        <span class="status-badge badge-{{ record.status|lower|cut:' ' }}">{{ record.status }}</span>
+                    </td>
+                    <td style="font-size:13px;font-weight:600;color:var(--success)">
+                        PKR {{ record.total_bill|floatformat:0 }}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'opd_detail' record.pk %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-eye"></i></a>
+                            <a href="{% url 'opd_edit' record.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'opd_delete' record.pk %}" class="btn btn-outline-secondary btn-sm"
+                               onclick="return confirm('Delete OPD Record?')"><i class="fas fa-trash text-danger"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8">
+                    <div class="empty-state">
+                        <i class="fas fa-stethoscope"></i>
+                        <h5>No OPD Records</h5>
+                        <p>Create your first OPD record.</p>
+                        <a href="{% url 'opd_add' %}" class="btn btn-primary mt-2">New OPD</a>
+                    </div>
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

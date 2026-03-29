@@ -1,0 +1,138 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Doctors{% endblock %}
+{% block page_title %}Doctors{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Doctors</h2>
+        <nav class="breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a> / Doctors
+        </nav>
+    </div>
+    <a href="{% url 'doctor_add' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i> Add Doctor
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" class="form-control" placeholder="Search doctors..." value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="specialization" class="form-select">
+                    <option value="">All Specializations</option>
+                    {% for val, label in specializations %}
+                    <option value="{{ val }}" {% if selected_specialization == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="Active" {% if selected_status == 'Active' %}selected{% endif %}>Active</option>
+                    <option value="Inactive" {% if selected_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                    <option value="On Leave" {% if selected_status == 'On Leave' %}selected{% endif %}>On Leave</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter me-1"></i> Filter
+                </button>
+                <a href="{% url 'doctor_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Doctor Cards -->
+<div class="row g-4">
+    {% for doctor in doctors %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100" style="transition:all 0.3s;">
+            <div class="card-body">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <div class="avatar avatar-lg avatar-{% cycle 'blue' 'green' 'purple' 'orange' 'red' %}">
+                        {{ doctor.name|first|upper }}
+                    </div>
+                    <div class="flex-1">
+                        <h6 style="font-size:15px;font-weight:700;margin-bottom:3px">Dr. {{ doctor.name }}</h6>
+                        <span class="status-badge" style="background:#e0f2fe;color:var(--primary)">
+                            <i class="fas fa-stethoscope me-1" style="font-size:9px"></i>{{ doctor.specialization }}
+                        </span>
+                        <div class="mt-1">
+                            <span class="status-badge badge-{{ doctor.status|lower|cut:' ' }}">{{ doctor.status }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="font-size:12.5px;color:var(--text-muted);">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="fas fa-phone" style="width:14px"></i>
+                        <span>{{ doctor.phone }}</span>
+                    </div>
+                    {% if doctor.email %}
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="fas fa-envelope" style="width:14px"></i>
+                        <span>{{ doctor.email }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="fas fa-graduation-cap" style="width:14px"></i>
+                        <span>{{ doctor.qualification|default:"—" }}</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-history" style="width:14px"></i>
+                        <span>{{ doctor.experience_years }} years experience</span>
+                    </div>
+                </div>
+
+                <div class="row g-2 mt-3">
+                    <div class="col-6">
+                        <div style="background:var(--bg);border-radius:10px;padding:10px;text-align:center">
+                            <div style="font-size:18px;font-weight:800;color:var(--dark)">{{ doctor.patient_count }}</div>
+                            <div style="font-size:11px;color:var(--text-muted)">Patients</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div style="background:var(--bg);border-radius:10px;padding:10px;text-align:center">
+                            <div style="font-size:18px;font-weight:800;color:var(--success)">{{ doctor.fee }}</div>
+                            <div style="font-size:11px;color:var(--text-muted)">Fee (PKR)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body pt-0 d-flex gap-2">
+                <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-outline-secondary btn-sm flex-1">
+                    <i class="fas fa-eye me-1"></i> View
+                </a>
+                <a href="{% url 'doctor_edit' doctor.pk %}" class="btn btn-primary btn-sm flex-1">
+                    <i class="fas fa-edit me-1"></i> Edit
+                </a>
+                <a href="{% url 'doctor_delete' doctor.pk %}" class="btn btn-outline-secondary btn-sm"
+                   onclick="return confirm('Delete Dr. {{ doctor.name }}?')">
+                    <i class="fas fa-trash text-danger"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="empty-state">
+                <i class="fas fa-user-md"></i>
+                <h5>No Doctors Found</h5>
+                <p>No doctors match your search criteria.</p>
+                <a href="{% url 'doctor_add' %}" class="btn btn-primary mt-2">Add First Doctor</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
